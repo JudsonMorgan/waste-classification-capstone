@@ -1,3 +1,4 @@
+
 # Household Waste Classification Using Deep Learning
 
 ## 1. Project Overview
@@ -27,6 +28,7 @@ The main objectives are to:
 - Fine-tune the pretrained model to improve classification performance.
 - Evaluate the final model using appropriate classification metrics.
 - Develop a standalone image prediction pipeline.
+- Export the model training workflow into a standalone Python script.
 - Expose the trained model through a REST API using FastAPI.
 - Containerize the application using Docker.
 
@@ -345,6 +347,8 @@ The Docker deployment was tested successfully. An uploaded cardboard image retur
 
 This confirmed that the trained model could be loaded and used for inference inside the Docker container.
 
+The containerized application was also tested from a fresh GitHub clone to verify that the Docker build and API could run independently of the original development environment.
+
 ## 11. Project Structure
 
 ```text
@@ -362,8 +366,17 @@ waste-classification-capstone/
 │   ├── 01-data-exploration.ipynb
 │   ├── 02-data-preparation.ipynb
 │   └── 03-model-training.ipynb
+├── screenshots/
+│   ├── docker_prediction.png
+│   ├── exploratory-data-analysis.png
+│   ├── fastapi_prediction.png
+│   ├── model-training_result1.png
+│   ├── model-training-result2.png
+│   ├── model-training-result3.png
+│   └── sample-datasets.png
 ├── app.py
 ├── predict.py
+├── train.py
 ├── Dockerfile
 ├── .dockerignore
 ├── .gitignore
@@ -374,12 +387,14 @@ waste-classification-capstone/
 
 The original TrashNet dataset is downloaded separately and is excluded from the project repository. The CSV files containing the dataset split assignments are included.
 
+Generated checkpoints from standalone script runs are stored in `models/script_runs/` and excluded from Git to avoid duplicating the original model checkpoints.
+
 ## 12. Installation and Reproduction
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <YOUR-GITHUB-REPOSITORY-URL>
+git clone https://github.com/JudsonMorgan/waste-classification-capstone.git
 cd waste-classification-capstone
 ```
 
@@ -435,13 +450,37 @@ Run the notebooks in order:
 2. `notebooks/02-data-preparation.ipynb`
 3. `notebooks/03-model-training.ipynb`
 
-### Step 6: Run the Prediction Script
+### Step 6: Run the Standalone Training Script
+
+The model training workflow is also available as a standalone Python script.
+
+Run:
+
+```bash
+python train.py
+```
+
+The script trains:
+
+- The baseline CNN.
+- MobileNetV3 Small using transfer learning.
+- Fine-tuned MobileNetV3 Small.
+
+The generated model checkpoints are saved in:
+
+```text
+models/script_runs/
+```
+
+The script requires the dataset and split CSV files described above. Pretrained MobileNetV3 Small weights may also need to be downloaded by Torchvision if they are not already cached locally.
+
+### Step 7: Run the Prediction Script
 
 ```bash
 python predict.py trashnet/data/dataset-resized/cardboard/cardboard1.jpg
 ```
 
-### Step 7: Run the API
+### Step 8: Run the API
 
 ```bash
 uvicorn app:app --reload
@@ -484,7 +523,7 @@ The fine-tuned MobileNetV3 Small model achieved the best validation accuracy of 
 
 The evaluation showed stronger performance on cardboard, paper, glass, and plastic, while metal and trash remained more challenging categories.
 
-Beyond model development, the project implemented a standalone prediction pipeline, exposed the model through a FastAPI REST API, and successfully deployed the application using Docker.
+Beyond model development, the project implemented a standalone prediction pipeline, exported the training workflow into a Python script, exposed the model through a FastAPI REST API, and successfully deployed the application using Docker.
 
 The work provides an end-to-end demonstration of machine learning model development and deployment, while identifying practical opportunities for improving automated waste classification.
 
