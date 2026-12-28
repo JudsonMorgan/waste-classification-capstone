@@ -20,3 +20,4 @@ trashnet/
 # Anaconda local project files
 anaconda_projects/
 EOF
+models/script_runs/
